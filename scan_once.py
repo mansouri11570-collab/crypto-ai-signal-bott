@@ -35,7 +35,7 @@ SESSION.headers.update({
 def send_telegram(message):
 
     if not TOKEN or not CHAT_ID:
-        logging.error("Telegram credentials are missing.")
+        logging.error("Telegram token or chat ID missing")
         return
 
     url = f"https://api.telegram.org/bot{TOKEN}/sendMessage"
@@ -44,15 +44,21 @@ def send_telegram(message):
         url,
         json={
             "chat_id": CHAT_ID,
-            "text": message,
+            "text": message[:4000],
             "disable_web_page_preview": True
         },
         timeout=30
     )
 
-    response.raise_for_status()
+    if not response.ok:
+        logging.error(
+            "Telegram error %s: %s",
+            response.status_code,
+            response.text
+        )
+        return
 
-    logging.info("Telegram message sent.")
+    logging.info("Telegram message sent successfully")
 
 
 # -----------------------------
